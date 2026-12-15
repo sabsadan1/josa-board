@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조사게시판 연결 시험</title>
+<style>body{font-family:sans-serif;text-align:center;padding:40px 16px;background:#f5f7f9;color:#1d2a4d}#r{font-size:28px;font-weight:700;margin:24px 0}.ok{color:#178a81}.bad{color:#e5484d}</style></head>
+<body><h2>조사게시판 연결 시험</h2><div id="r">연결하는 중…</div><div id="d" style="font-size:13px;color:#8a90a2;word-break:break-all"></div>
+<script>
+var s = new URLSearchParams(location.search).get('s') || '';
+var r = document.getElementById('r'), d = document.getElementById('d');
+if (!/^[\w-]{20,}$/.test(s)) { r.textContent = '주소에 s= 가 없어요'; r.className = 'bad'; }
+else fetch('https://script.google.com/macros/s/' + s + '/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'info', args: [] }) })
+  .then(function (x) { return x.text(); })
+  .then(function (t) { var j = JSON.parse(t); if (!j.ok) throw new Error(j.err); r.textContent = '✓ 연결됐어요 (엔진 ' + j.data.engine + ')'; r.className = 'ok'; d.textContent = navigator.userAgent; })
+  .catch(function (e) { r.textContent = '✗ 연결 안 됨'; r.className = 'bad'; d.textContent = String(e); });
+</script></body></html>
